@@ -172,6 +172,7 @@ function AppContent() {
     orders: () => (
       <OrdersPage
         orders={orders}
+        onOrdersChange={setOrders}
         customers={customers}
         stats={stats}
         money={money}
