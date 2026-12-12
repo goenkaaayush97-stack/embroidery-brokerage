@@ -8,17 +8,19 @@ const MAX_PHOTO_BYTES = 2 * 1024 * 1024
 const today = () => new Date().toISOString().slice(0, 10)
 
 const SEED = [
-  { id: 'EB-1001', customer: 'Priya Sharma', design: 'Floral kurta neckline', quantity: 12, date: '2026-12-01', status: 'Delivered', price: 18000, paid: 18000, image: null },
-  { id: 'EB-1002', customer: 'Sunita Traders', design: 'Logo patches, chest', quantity: 200, date: '2026-12-03', status: 'In Progress', price: 40000, paid: 20000, image: null },
+  { id: 'EB-1001', customer: 'Priya Sharma', design: 'Floral kurta neckline', quantity: 12, date: '2026-12-01', status: 'Delivered', price: 1500, paid: 18000, image: null },
+  { id: 'EB-1002', customer: 'Sunita Traders', design: 'Logo patches, chest', quantity: 200, date: '2026-12-03', status: 'In Progress', price: 200, paid: 20000, image: null },
   { id: 'EB-1003', customer: 'Aarav Fashion', design: 'Wedding lehenga border', quantity: 1, date: '2026-12-05', status: 'Ready', price: 25000, paid: 10000, image: null },
-  { id: 'EB-1004', customer: 'Meena Boutique', design: 'Saree blouse motifs', quantity: 25, date: '2026-12-08', status: 'Pending', price: 9500, paid: 0, image: null },
-  { id: 'EB-1005', customer: 'Kavya Studio', design: 'Kids frock embroidery', quantity: 30, date: '2026-12-10', status: 'Pending', price: 12000, paid: 5000, image: null },
+  { id: 'EB-1004', customer: 'Meena Boutique', design: 'Saree blouse motifs', quantity: 25, date: '2026-12-08', status: 'Pending', price: 380, paid: 0, image: null },
+  { id: 'EB-1005', customer: 'Kavya Studio', design: 'Kids frock embroidery', quantity: 30, date: '2026-12-10', status: 'Pending', price: 400, paid: 5000, image: null },
 ]
 
 const money = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n) || 0)
 
-const pendingOf = (o) => Math.max(0, Number(o.price) - Number(o.paid))
+const orderTotal = (o) => Number(o.quantity) * Number(o.price)
+
+const pendingOf = (o) => Math.max(0, orderTotal(o) - Number(o.paid))
 
 const paymentLabel = (o) => {
   if (pendingOf(o) <= 0) return 'Paid'
@@ -85,7 +87,7 @@ function App() {
     const active = orders.filter((o) => o.status !== 'Cancelled')
     return {
       totalOrders: active.length,
-      totalValue: active.reduce((s, o) => s + Number(o.price), 0),
+      totalValue: active.reduce((s, o) => s + orderTotal(o), 0),
       collected: active.reduce((s, o) => s + Number(o.paid), 0),
       pendingBalance: active.reduce((s, o) => s + pendingOf(o), 0),
       inProgress: orders.filter((o) => o.status === 'Pending' || o.status === 'In Progress').length,
@@ -132,17 +134,19 @@ function App() {
     e.preventDefault()
     const price = Number(form.price)
     const paid = Number(form.paid || 0)
+    const quantity = Math.max(1, parseInt(form.quantity, 10) || 1)
+    const totalPrice = quantity * price
     if (!form.customer.trim()) return setError('Customer name is required.')
     if (!form.design.trim()) return setError('Design is required.')
     if (!form.date) return setError('Date is required.')
-    if (!(price > 0)) return setError('Total price must be greater than 0.')
-    if (paid < 0 || paid > price) return setError('Amount paid cannot be more than the total price.')
+    if (!(price > 0)) return setError('Price per piece must be greater than 0.')
+    if (paid < 0 || paid > totalPrice) return setError('Amount paid cannot be more than the total order value.')
     setError('')
 
     const data = {
       customer: form.customer.trim(),
       design: form.design.trim(),
-      quantity: Math.max(1, parseInt(form.quantity, 10) || 1),
+      quantity,
       date: form.date,
       status: form.status,
       price,
@@ -250,7 +254,7 @@ function App() {
             </label>
             <div className="row">
               <label>
-                Total price (₹) *
+                Price per piece (₹) *
                 <input type="number" min="0" step="any" value={form.price} onChange={(e) => set('price', e.target.value)} placeholder="0" />
               </label>
               <label>
@@ -259,7 +263,7 @@ function App() {
               </label>
             </div>
             {Number(form.price) > 0 && (
-              <p className="hint">Pending balance: <strong>{money(Math.max(0, Number(form.price) - Number(form.paid || 0)))}</strong></p>
+              <p className="hint">Pending balance: <strong>{money(Math.max(0, orderTotal({ quantity: form.quantity, price: form.price }) - Number(form.paid || 0)))}</strong></p>
             )}
             {error && <p className="error" role="alert">{error}</p>}
             <div className="actions">
@@ -299,7 +303,7 @@ function App() {
                 <thead>
                   <tr>
                     <th>Order</th><th>Customer</th><th>Design</th><th>Qty</th><th>Date</th>
-                    <th>Status</th><th>Price</th><th>Paid</th><th>Pending</th><th></th>
+                    <th>Status</th><th>Price/piece</th><th>Total</th><th>Paid</th><th>Pending</th><th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -329,6 +333,7 @@ function App() {
                         <td>{o.date}</td>
                         <td><span className={`pill status-${o.status.toLowerCase().replace(' ', '-')}`}>{o.status}</span></td>
                         <td>{money(o.price)}</td>
+                        <td>{money(orderTotal(o))}</td>
                         <td>{money(o.paid)}</td>
                         <td>
                           <span className={pending > 0 ? 'due' : 'clear'}>{money(pending)}</span>
