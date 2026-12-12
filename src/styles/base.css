@@ -766,6 +766,72 @@ td.id {
   100% { background-position: -200% 0; }
 }
 
+/* ===== SVG Icon Sizing ===== */
+.stat-icon,
+.nav-icon,
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Dashboard KPI card icons */
+.stat-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Sidebar nav icons */
+.nav-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Header control icons (menu, bell, user, theme, chevron) */
+.icon-btn .icon,
+.header-menu-btn .icon,
+.theme-btn .icon,
+.user-btn .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Theme toggle in sidebar */
+.theme-toggle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Empty state icons */
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+}
+
+/* Sidebar toggle icon */
+.sidebar-toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Collapse button icon */
+.collapse-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Dropdown menu icons */
+.dropdown-item .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Card action icons */
+.card-actions .icon {
+  width: 16px;
+  height: 16px;
+}
+
 /* ===== Divider ===== */
 .divider {
   height: 1px;
